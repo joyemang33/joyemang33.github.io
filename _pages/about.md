@@ -338,7 +338,7 @@ social: true # includes social icons at the bottom of the page
 </style>
 
 
-Hi, I’m Qiuyang Mang, a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work with [Prof. Joseph Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) for scaling LLM post-training.
+Hi, I’m Qiuyang Mang, a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work with [Prof. Joseph Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) on scaling LLM post-training, especially for recursive self-improvement (RSI) workloads with high staleness and expensive rollouts. I believe critics are the better path to scaling post-training in the future.
 I lead [FrontierCS](https://frontier-cs.org) and [FrontierSmith](https://arxiv.org/abs/2605.14445), a benchmark and data synthesis system for LLM-driven algorithm evolution on open-ended coding tasks. My research interests center on two themes:
 
 - **Long-Horizon LLM Agents**: Understanding, developing, and improving LLM agents for complex, multi-step optimization across data synthesis, test-time scaling, post-training algorithms, and domain-specific applications. [FrontierCS 2](https://frontier-cs.org/), [EasyPPO](https://easyppo.github.io/), [Elo-per-token](https://agent-tts.github.io/agent-tts/), [FrontierCS](https://frontier-cs.org), [FrontierSmith](https://arxiv.org/abs/2605.14445), [Argus](https://arxiv.org/abs/2510.06663), [Combee](https://arxiv.org/abs/2604.04247), [SkyDiscover](https://github.com/skydiscover-ai/skydiscover)

@@ -347,7 +347,7 @@ I lead [FrontierCS](https://frontier-cs.org) and [FrontierSmith](https://arxiv.o
 
 Prior to joining Berkeley, I received my B.E. from [The Chinese University of Hong Kong, Shenzhen](https://www.cuhk.edu.cn/), where I was advised by [Prof. Pinjia He](https://pinjiahe.github.io/). I also spent an unforgettable year as a research assistant at the [National University of Singapore](https://nus-test.github.io/) with [Prof. Manuel Rigger](https://www.manuelrigger.at/). I was in the 46th ICPC World Finalist 🎈 and served as [problem setters](https://qoj.ac/user/profile/Joyemang) for regionals.
 
-<p class="mentee-section"><strong>Mentees:</strong> <span class="mentee-entry"><a href="https://runyuanhe.github.io/" target="_blank">Runyuan He</a></span>, <span class="mentee-entry"><a href="https://kaiyuanliu04.github.io/" target="_blank">Kaiyuan Liu</a></span>, <span class="mentee-entry">Xuanyi Zhou</span></p>
+<p class="mentee-section"><strong>Mentees:</strong> <span class="mentee-entry"><a href="https://runyuanhe.github.io/" target="_blank">Runyuan He</a></span>, <span class="mentee-entry"><a href="https://kaiyuanliu04.github.io/" target="_blank">Kaiyuan Liu</a></span>, <span class="mentee-entry"><a href="https://dyxg.github.io/" target="_blank">Xuanyi Zhou</a></span></p>
 
 <div class="about-featured-publications" markdown="1">
 

@@ -870,7 +870,7 @@ $$
 <div class="lang-en" markdown="1">
 Here $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs, and advantages are group-centered without std normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, with group size 8. Each step uses a batch size of 128 trajectories (16 prompt groups × 8), optimized with SGD (`lr = 0.02`, grad-norm clip `1.0`, temperature `1.0`).
 
-Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
+Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Windowed FIFO** (the scheduler used for [MiniMax-M2](https://arxiv.org/abs/2605.26494), Sec. 6.2.4: among the rollouts inside a sliding window at the head of the dispatch order, the earliest finished is trained first), **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
 
 For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software-engineering tasks built from [SWE-smith](https://github.com/SWE-bench/SWE-smith) (up to 10 turns in Docker, scored by unit tests). After verifying gold patches across 58 Python repos and filtering for Qwen3.5-2B solvability (≥2/16 pass rate), we obtain **390 training tasks** (48 repos) and a disjoint held-out eval set (`avg@16`): **45 tasks** in Setting 7 (32 seen, 13 unseen repos), expanded to **102 tasks** across 39 repos in Settings 10 and 12 (61 seen, 41 unseen).
 </div>
@@ -878,7 +878,7 @@ For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software
 <div class="lang-zh" markdown="1">
 这里 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 用 sampler 的 top-128 logprobs 估计，advantage 做 group-centering 但不做 std normalization，$$A = 2\,(r - \bar{r}_{\text{group}})$$，group size 为 8。每步 batch size 为 128 条 trajectories（16 groups × 8），用 SGD 优化（`lr = 0.02`，grad-norm clip `1.0`，temperature `1.0`）。
 
-系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
+系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Windowed FIFO**（[MiniMax-M2](https://arxiv.org/abs/2605.26494) 6.2.4 节使用的 scheduler：在按发出顺序排的队头滑动窗口内，最先完成的 rollout 先训练）、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
 
 在 multi-turn SWE 的配置（Setting 7、10、12）中，我们混入了 20% 基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建的 SWE tasks（Docker 容器内最多 10 turns，按 unit test 给 0/1 reward）。我们在 58 个 Python repos 上验证 gold patch，并筛选 Qwen3.5-2B 可解的题目（pass rate ≥ 2/16），得到 **390 个 train tasks**（48 个 repos）和完全不相交的 held-out eval set（`avg@16`）：Setting 7 使用 **45 个 tasks**（32 seen、13 unseen repos），Setting 10 和 12 扩展到 **102 个 tasks**（39 个 repos，61 seen、41 unseen）。
 </div>
@@ -977,6 +977,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <th class="nowrap">Setting</th>
         <th class="num">FIFO</th>
+        <th class="num">Windowed<br>FIFO</th>
         <th class="num">Random</th>
         <th class="num">Workload-fair<br>FIFO</th>
         <th class="num">Workload-fair<br>Random</th>
@@ -988,6 +989,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">1</td>
         <td class="num">0.198</td>
+        <td class="num">0.292</td>
         <td class="num">0.278</td>
         <td class="num">0.305</td>
         <td class="num">0.291</td>
@@ -997,6 +999,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
+        <td class="num">0.407</td>
         <td class="num">0.423</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
@@ -1006,6 +1009,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
+        <td class="num">0.344</td>
         <td class="num">0.298</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
@@ -1015,6 +1019,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">4</td>
         <td class="num">0.553</td>
+        <td class="num">0.473</td>
         <td class="num">0.538</td>
         <td class="num">0.491</td>
         <td class="num">0.540</td>
@@ -1024,6 +1029,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule">
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
+        <td class="num">0.499</td>
         <td class="num">0.596</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
@@ -1033,6 +1039,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
+        <td class="num">0.471</td>
         <td class="num">0.493</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
@@ -1042,6 +1049,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">7</td>
         <td class="num">0.525</td>
+        <td class="num">0.621</td>
         <td class="num">0.632</td>
         <td class="num">0.646</td>
         <td class="num">0.644</td>
@@ -1050,6 +1058,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       </tr>
       <tr class="midrule">
         <td class="nowrap">8</td>
+        <td class="num">0.616</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
         <td class="num">0.540</td>
@@ -1060,6 +1069,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">9</td>
         <td class="num">0.567</td>
+        <td class="num">0.563</td>
         <td class="num">0.659</td>
         <td class="num">0.539</td>
         <td class="num">0.644</td>
@@ -1069,6 +1079,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">10</td>
         <td class="num">0.688</td>
+        <td class="num">0.687</td>
         <td class="num">0.716</td>
         <td class="num">0.708</td>
         <td class="num"><strong>0.773</strong></td>
@@ -1078,6 +1089,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule">
         <td class="nowrap">11</td>
         <td class="num">0.689</td>
+        <td class="num">0.709</td>
         <td class="num">0.738</td>
         <td class="num">0.690</td>
         <td class="num"><strong>0.754</strong></td>
@@ -1087,6 +1099,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">12</td>
         <td class="num">0.753</td>
+        <td class="num">0.742</td>
         <td class="num">0.770</td>
         <td class="num">0.771</td>
         <td class="num">0.777</td>
@@ -1096,6 +1109,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule row-summary">
         <td class="nowrap">Mean</td>
         <td class="num">0.531</td>
+        <td class="num">0.535</td>
         <td class="num">0.568</td>
         <td class="num">0.534</td>
         <td class="num">0.599</td>
@@ -1112,10 +1126,10 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 1 — Buffer scheduling is fundamentally a trade-off between selection bias (fairness) and staleness.** Both shift the effective training gradient away from the target gradient, and we do not know a priori which one dominates in a given regime. Table 2 illustrates one extreme: **FIFO (0.531)** is strictly fair with minimal selection bias, yet lags far behind due to high staleness. Once we protect between-workload fairness and move away from FIFO's staleness extreme, even **Workload-fair Random (0.599)** captures most of the gain.
+  **Takeaway 1 — Buffer scheduling is fundamentally a trade-off between selection bias (fairness) and staleness.** Both shift the effective training gradient away from the target gradient, and we do not know a priori which one dominates in a given regime. Table 2 illustrates one extreme: **FIFO (0.531)** is strictly fair with minimal selection bias, yet lags far behind due to high staleness. **Windowed FIFO (0.535)**, the scheduler used for MiniMax-M2, stays at FIFO's level (above it on 4 of 12 settings, below on 7). Once we protect between-workload fairness and move away from FIFO's staleness extreme, even **Workload-fair Random (0.599)** captures most of the gain.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 1 — 本质上是 selection bias（fairness）和 staleness 之间的 trade-off。** 这两个因素共同决定了实际训练 gradient 的偏移，而我们在不同的 regime 下并不事先知道哪一边更关键。表 2 直接体现了其中一个极端：**FIFO（0.531）** 几乎严格 fair、selection bias 最小，却因 staleness 过高明显落后；只要保证 between-workload fairness 并避开 FIFO 的极端 staleness，哪怕最简单的 **Workload-fair Random（0.599）** 就已经拿到了大部分收益。
+  **Takeaway 1 — 本质上是 selection bias（fairness）和 staleness 之间的 trade-off。** 这两个因素共同决定了实际训练 gradient 的偏移，而我们在不同的 regime 下并不事先知道哪一边更关键。表 2 直接体现了其中一个极端：**FIFO（0.531）** 几乎严格 fair、selection bias 最小，却因 staleness 过高明显落后；MiniMax-M2 使用的 **Windowed FIFO（0.535）** 与 FIFO 持平（12 组里 4 组更高、7 组更低）；只要保证 between-workload fairness 并避开 FIFO 的极端 staleness，哪怕最简单的 **Workload-fair Random（0.599）** 就已经拿到了大部分收益。
   </div>
 </div>
 
@@ -1281,6 +1295,144 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
   **Takeaway 4 — 同样的 trade-off 在不同 model size、family 和 domain 上都成立。** 从 **0.6B、2B、4B 到 9B**，跨越 **Qwen3** 和 **Qwen3.5**，以及从 Math、Search、Game、Web 到 multi-turn **SWE**（Setting 7、10、12）的各类 mix，FIFO 的高 staleness 代价、硬 LIFO 的 selection bias 风险，以及 Workload-fair Random 和 Ours 的优势都保持一致。
   </div>
 </div>
+
+### Beyond the Mean Score
+
+<div class="lang-en" markdown="1">
+Table 2 ranks schedulers by their mean final score, and the top three land within 0.015 of each other. That gap is too small to choose a scheduler by, so we look at the same runs from three more angles:
+
+- **Regret**: how far a scheduler's final score is from the best scheduler in the same setting. Zero means it is the best.
+- **Learning speed**: the area under the training-reward curve, relative to the best scheduler in the setting, and how much of the training budget it takes to reach 90% of the best final reward.
+- **Worst-off workload**: for each workload, the scheduler's score divided by the best scheduler's score on that workload. We report the lowest of these ratios, so 1.00 means the scheduler is the best on every workload.
+</div>
+
+<div class="lang-zh" markdown="1">
+表 2 按最终分数的均值给 scheduler 排序，前三名相差不到 0.015。这点差距不足以决定该用哪个，所以我们用同一批 run 再看三个角度：
+
+- **Regret**：一个 scheduler 的最终分数，离同一 setting 下最好的 scheduler 有多远。0 表示它就是最好的。
+- **学习速度**：训练 reward 曲线下的面积（相对同一 setting 下最好的 scheduler），以及要用掉多少训练预算才能达到最好最终 reward 的 90%。
+- **最吃亏的 workload**：对每个 workload，用该 scheduler 的分数除以这个 workload 上最好 scheduler 的分数，取其中最低的比例。1.00 表示它在每个 workload 上都是最好的。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap" rowspan="2">Scheduler</th>
+        <th class="num" colspan="3" style="text-align:center;">Regret (final score)</th>
+        <th class="num" colspan="2" style="text-align:center;">Learning speed</th>
+        <th class="num" colspan="2" style="text-align:center;">Worst-off workload</th>
+      </tr>
+      <tr>
+        <th class="num">Mean</th>
+        <th class="num">Worst<br>setting</th>
+        <th class="num">Settings within<br>0.02 of best</th>
+        <th class="num">Area under curve<br>(vs. best)</th>
+        <th class="num">Budget to<br>reach 90%</th>
+        <th class="num">Mean ratio<br>(vs. best)</th>
+        <th class="num">Settings with a<br>workload &lt; 0.8</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">FIFO</td>
+        <td class="num">&minus;0.086</td>
+        <td class="num">&minus;0.169</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.84</td>
+        <td class="num">94%<sup>&dagger;</sup></td>
+        <td class="num">0.67</td>
+        <td class="num">10 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Windowed FIFO</td>
+        <td class="num">&minus;0.083</td>
+        <td class="num">&minus;0.164</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.84</td>
+        <td class="num">89%<sup>&dagger;</sup></td>
+        <td class="num">0.65</td>
+        <td class="num">11 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Random</td>
+        <td class="num">&minus;0.050</td>
+        <td class="num">&minus;0.141</td>
+        <td class="num">4 / 12</td>
+        <td class="num">0.91</td>
+        <td class="num">82%<sup>&dagger;</sup></td>
+        <td class="num">0.75</td>
+        <td class="num">6 / 12</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">W-fair FIFO</td>
+        <td class="num">&minus;0.084</td>
+        <td class="num">&minus;0.194</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.86</td>
+        <td class="num">100%<sup>&dagger;</sup></td>
+        <td class="num">0.69</td>
+        <td class="num">8 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair Random</td>
+        <td class="num">&minus;0.019</td>
+        <td class="num">&minus;0.076</td>
+        <td class="num">7 / 12</td>
+        <td class="num">0.95</td>
+        <td class="num">82%</td>
+        <td class="num">0.84</td>
+        <td class="num">4 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair LIFO</td>
+        <td class="num">&minus;0.023</td>
+        <td class="num">&minus;0.067</td>
+        <td class="num">8 / 12</td>
+        <td class="num">0.96</td>
+        <td class="num">78%</td>
+        <td class="num">0.79</td>
+        <td class="num">4 / 12</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap"><strong>Ours</strong></td>
+        <td class="num"><strong>&minus;0.010</strong></td>
+        <td class="num"><strong>&minus;0.041</strong></td>
+        <td class="num"><strong>10 / 12</strong></td>
+        <td class="num"><strong>0.99</strong></td>
+        <td class="num"><strong>62%</strong></td>
+        <td class="num"><strong>0.87</strong></td>
+        <td class="num"><strong>3 / 12</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 3.</strong> Regret, learning speed, and the worst-off workload across all 12 settings (single runs; best per column in bold). Regret and the worst-off workload are measured on held-out validation scores, learning speed on the mix-weighted training reward. <sup>&dagger;</sup>Median over the settings where the scheduler reaches 90% at all: 5, 2, 9, and 4 of 12 for these four schedulers. The other three reach it in all 12.</span>
+    <span class="lang-zh"><strong>表 3.</strong> 全部 12 组 setting 上的 regret、学习速度与最吃亏的 workload（单次 run；每列最好加粗）。Regret 和最吃亏的 workload 用 held-out validation 分数计算，学习速度用按 mix 比例加权的训练 reward 计算。<sup>&dagger;</sup>只在该 scheduler 能达到 90% 的 setting 上取中位数：这四种 scheduler 分别只有 12 组中的 5、2、9、4 组能达到，其余三种全部 12 组都能达到。</span>
+  </p>
+</div>
+
+<div class="takeaway-box">
+  <div class="lang-en" markdown="1">
+  **Takeaway 5 — Beyond the mean, Ours is the most reliable scheduler.**
+
+  - **Smallest regret.** Ours is the best, or within 0.02 of the best, in 10 of 12 settings. At worst it trails the best by 0.041, while every other scheduler trails by 0.067 or more in at least one setting.
+  - **Fastest learning.** Ours needs 62% of the training budget to reach 90% of the best final reward. Workload-fair LIFO and Random need 78&ndash;82%.
+  - **Best protection for the worst-off workload.** Under FIFO, some workload falls below 0.8 of the best in 10 of 12 settings. In Setting 1, for example, Countdown scores 0.142 where the best scheduler scores 0.594. Under Ours this happens in 3 settings, and no workload ever falls below half of the best.
+
+  Ours is not the best everywhere: Countdown in Setting 2 (0.397 vs. 0.587) and Sokoban in Settings 3 and 7 fall below 0.8 of the best. These are single runs, and ratios on low-scoring workloads are sensitive to small absolute changes.
+  </div>
+  <div class="lang-zh" markdown="1">
+  **Takeaway 5 — 均值之外，Ours 是最可靠的 scheduler。**
+
+  - **Regret 最小。** 12 组 setting 里，Ours 有 10 组是最好的，或与最好的相差不到 0.02。最差的一组也只落后 0.041，而其他 scheduler 都至少有一组落后 0.067 以上。
+  - **学得最快。** Ours 用 62% 的训练预算就能达到最好最终 reward 的 90%，Workload-fair LIFO 和 Random 需要 78&ndash;82%。
+  - **最能保护吃亏的 workload。** 用 FIFO 时，12 组里有 10 组存在低于最好水平 0.8 的 workload。例如 Setting 1 的 Countdown 只有 0.142，而最好的 scheduler 是 0.594。用 Ours 时只有 3 组出现这种情况，而且没有任何 workload 低于最好水平的一半。
+
+  Ours 并不是处处最好：Setting 2 的 Countdown（0.397 对 0.587）以及 Setting 3、7 的 Sokoban 都低于最好水平的 0.8。这些都是单次 run 的结果；对于分数本身很低的 workload，绝对分数的小幅变化就会让比例明显变动。
+  </div>
+</div>
+
 
 ## Future Discussion
 
